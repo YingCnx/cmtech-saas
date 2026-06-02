@@ -1,4 +1,10 @@
 /frontend/node_modules/.cache
 backend/.env
 frontend/src/services/api.js
-frontend/src/services/api.js
+node_modules/
+
+# Secrets & credentials
+backend/cm-shoes-sheets-6672f919b804.json
+backend/config/service-account.json
+*.pem
+*.key
