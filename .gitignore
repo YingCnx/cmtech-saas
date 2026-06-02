@@ -1,7 +1,8 @@
-/frontend/node_modules/.cache
+node_modules/
+frontend/node_modules/
+backend/node_modules/
 backend/.env
 frontend/src/services/api.js
-node_modules/
 
 # Secrets & credentials
 backend/cm-shoes-sheets-6672f919b804.json
