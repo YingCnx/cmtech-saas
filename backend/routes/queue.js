@@ -7,6 +7,7 @@ import {
   updateQueue,
   deleteQueue,
   generateInvoice,
+  generateCoverSheet,
 } from "../controllers/queueController.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 
@@ -32,6 +33,9 @@ router.delete("/:id", authMiddleware, deleteQueue);
 
 // ✅ สร้างใบแจ้งราคาจาก Queue
 router.post('/:queue_id/generate-invoice', authMiddleware, generateInvoice);
+
+// ✅ สร้างใบปะหน้าจาก Queue
+router.post('/:queue_id/generate-cover-sheet', authMiddleware, generateCoverSheet);
 
 
 export default router;

@@ -214,7 +214,8 @@ static async create({
             l.code AS locker_code,             
             l.name AS locker_name,             
             q.slot_id,         
-            b.name AS branch_name,             
+            b.name AS branch_name,    
+            b.phone AS branch_phone,         
             json_agg(
                 json_build_object(
                     'service_id', qi.service_id,
@@ -240,6 +241,7 @@ static async create({
             c.name, 
             c.phone, 
             b.name, 
+            b.phone,
             q.source, 
             l.code, 
             l.name, 
@@ -415,12 +417,12 @@ static async cancel(id) {
     }
   }
 
-  static async updateQueue(id, location, total_pairs, received_date, delivery_date) {
+  static async updateQueue(id, location, total_pairs, received_date, delivery_date, source) {
     try {
       const result = await pool.query(
-        `UPDATE queue SET location = $1, total_pairs = $2, received_date = $3, delivery_date = $4 WHERE id = $5 RETURNING *`,
-        [location, total_pairs, received_date, delivery_date, id]
-      );  
+        `UPDATE queue SET location = $1, total_pairs = $2, received_date = $3, delivery_date = $4, source = $5 WHERE id = $6 RETURNING *`,
+        [location, total_pairs, received_date, delivery_date, source, id]
+      );
       return result.rows[0];
       } catch (error) {
         throw new Error(`🔴 Error updating queue: ${error.message}`);

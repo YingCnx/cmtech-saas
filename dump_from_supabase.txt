@@ -1,0 +1,11 @@
+
+cd C:\Program Files\PostgreSQL\17\bin
+
+pg_dump ^
+-h db.dqyynqjpjmalgtnwhlsj.supabase.co ^
+-p 5432 ^
+-U postgres ^
+-d postgres ^
+-F p ^
+-v ^
+-f "C:\Users\PM\supabase.sql"

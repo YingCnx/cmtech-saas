@@ -1,0 +1,1 @@
+"C:\Program Files\PostgreSQL\17\bin\pg_restore.exe" --no-owner --no-privileges --clean --if-exists -d "postgresql://postgres:ying0854152495@db.dqyynqjpjmalgtnwhlsj.supabase.co:5432/postgres" 20260516.sql

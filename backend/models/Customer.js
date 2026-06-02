@@ -89,6 +89,59 @@ static async findCustomerByPhone(phone) {
   return rows[0]; // ✅ return object (อาจ undefined ถ้าไม่เจอ)
 }
 
+static async getPreviousShoes(id) {
+  const { rows } = await pool.query(
+    `SELECT brand, model, color
+     FROM (
+       SELECT DISTINCT ON (brand, model, color)
+         brand, model, color, queue_id
+       FROM queue_items
+       WHERE queue_id IN (
+         SELECT id FROM queue WHERE customer_id = $1 AND status != 'ยกเลิก'
+       )
+         AND brand IS NOT NULL AND brand != ''
+       ORDER BY brand, model, color, queue_id DESC
+     ) sub
+     ORDER BY queue_id DESC
+     LIMIT 12`,
+    [id]
+  );
+  return rows;
+}
+
+static async getHistoryById(id) {
+  const { rows: queues } = await pool.query(
+    `SELECT
+       q.id,
+       q.queue_number,
+       q.status,
+       q.total_pairs,
+       q.total_price,
+       q.received_date,
+       q.delivery_date,
+       q.source,
+       q.location
+     FROM queue q
+     WHERE q.status != 'ยกเลิก' AND q.customer_id = $1
+     ORDER BY q.received_date DESC`,
+    [id]
+  );
+
+  for (const q of queues) {
+    const { rows: items } = await pool.query(
+      `SELECT qi.id, qi.brand, qi.model, qi.color, qi.price_per_pair, qi.notes,
+              s.service_name
+       FROM queue_items qi
+       LEFT JOIN services s ON qi.service_id = s.id
+       WHERE qi.queue_id = $1`,
+      [q.id]
+    );
+    q.queue_items = items;
+  }
+
+  return queues;
+}
+
 static async createFromLocker({ phone, branch_id,locker_name }) {
   // 1️⃣ Insert พร้อมดึง branch_id กลับมาด้วย
   const insertResult = await pool.query(

@@ -1,10 +1,11 @@
 import express from "express";
+import { verifyLocker } from '../../middleware/verifyLocker.js';
 import {
   //getPendingLockerDrops,
   // updateLockerDropStatus,
   // getLockerDropById,
   // getAllLockerDrops,
-  // createLockerDrop
+   createLockerDrop
 } from "../../controllers/locker/DropController.js";
 import authMiddleware from "../../middleware/authMiddleware.js";
 
@@ -24,5 +25,5 @@ const router = express.Router();
 
 // // 🧾 เพิ่มรายการฝากใหม่ (ฝั่ง Locker)
 // router.post('/', createLockerDrop);
-
+router.post('/', verifyLocker, createLockerDrop);
 export default router;

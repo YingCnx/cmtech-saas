@@ -58,7 +58,7 @@ static async getByBranch(branch_id) {
       LEFT JOIN 
         customers c ON a.customer_id = c.id
       WHERE 
-        a.branch_id = $1 and a.status != 'ยกเลิก'
+        a.branch_id = $1 and a.status != 'ยกเลิก' and a.status != 'สำเร็จ'
       ORDER BY 
       a.appointment_date + a.appointment_time::interval ASC;
     `, [branch_id]);
@@ -141,17 +141,18 @@ static async getByBranch(branch_id) {
       }
   }
 
-  static async updateAppointment(id, { customer_name, phone, location, shoe_count, appointment_date, appointment_time }) {
+  static async updateAppointment(id, {
+    location,
+    appointment_date,
+    appointment_time
+  }) {
     await pool.query(
       `UPDATE appointments SET 
-        customer_name = $1, 
-        phone = $2, 
-        location = $3, 
-        shoe_count = $4, 
-        appointment_date = $5, 
-        appointment_time = $6
-      WHERE id = $7`,
-      [customer_name, phone, location, shoe_count, appointment_date, appointment_time, id]
+        location = $1,
+        appointment_date = $2,
+        appointment_time = $3
+      WHERE id = $4`,
+      [location, appointment_date, appointment_time, id]
     );
   }
 
@@ -185,6 +186,7 @@ static async getByBranch(branch_id) {
       WHERE 
         a.branch_id = $1
         AND a.status != 'ยกเลิก'
+        AND a.status = 'สำเร็จ'
         AND a.appointment_type = 'pickup'
         AND a.queue_id IS NULL  -- ✅ เฉพาะที่ยังไม่ได้สร้างคิว
       ORDER BY 
@@ -222,6 +224,7 @@ static async getByBranch(branch_id) {
         customers c ON a.customer_id = c.id
       WHERE 
         a.status != 'ยกเลิก'
+        AND a.status = 'สำเร็จ'
         AND a.appointment_type = 'pickup'
         AND a.queue_id IS NULL  -- ✅ เฉพาะที่ยังไม่ได้สร้างคิว
       ORDER BY 

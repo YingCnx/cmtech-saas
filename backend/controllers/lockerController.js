@@ -10,6 +10,8 @@ import Queue from "../models/Queue.js";
 import Transaction from "../models/adminLocker/Transaction.js";
 import Customer from "../models/Customer.js";
 
+import { openLockerSlot, pingESP32 } from "../services/hardware.js";
+
 
 
 // 📌 ดึงข้อมูลตู้ทั้งหมด (ตามสาขา หรือทุกตู้ถ้าเป็น superadmin)
@@ -159,12 +161,12 @@ export const getLockerSlots = async (req, res) => {
 };
 
 
-export const updateSlot = async (req, res) => {
+export const updateSlotStatus = async (req, res) => {
   const { slotId } = req.params;
   const { status } = req.body;
 
   try {
-    const updated = await LockerSlot.update(slotId, status);
+    const updated = await LockerSlot.updateSlotStatus(slotId, status);
     if (!updated) {
       return res.status(404).json({ message: "❌ ไม่พบ slot นี้" });
     }
@@ -288,7 +290,7 @@ export const updateStatusWithImage = async (req, res) => {
     // 5️⃣ อัปเดต status ของ transaction
     await Transaction.updateStatus(tx.id, 'received');
 
-    await LockerSlot.updateStatus(tx.slot_id, 'available');
+    //await LockerSlot.updateStatus(tx.slot_id, 'available');
 
 
     return res.status(200).json({ message: "รับรองเท้าสำเร็จ", locker_drop: drop });
@@ -312,3 +314,75 @@ export const updateLockerDropQueueId = async (req, res) => {
   }
 };
 
+
+// 📌 อัพเดท status + is_closed ของ slot
+export const updateSlotState = async (req, res) => {
+  const { slotId } = req.params;
+  const { status, is_closed } = req.body;
+
+  try {
+    const updated = await LockerSlot.updateSlotState(slotId, { status, is_closed });
+    if (!updated) return res.status(404).json({ message: "❌ ไม่พบ slot นี้" });
+    res.json({ message: "✅ อัพเดทสำเร็จ", slot: updated });
+  } catch (err) {
+    console.error("🔴 Error updating slot state:", err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// 📌 สั่งเปิดตู้ผ่าน ESP32 (emergency)
+export const openSlotByAdmin = async (req, res) => {
+  const { slotId } = req.params;
+
+  try {
+    // ดึง slot + esp32 info
+    const slot = await LockerSlot.getByIdWithLocker(slotId);
+    if (!slot) return res.status(404).json({ message: "❌ ไม่พบ slot นี้" });
+    if (!slot.esp32_ip) return res.status(400).json({ message: "❌ ไม่มี IP ของ ESP32" });
+
+    // สั่งเปิด
+    const esp32Result = await openLockerSlot(slot.slot_number, slot.esp32_ip, slot.esp32_port);
+
+    // อัพเดท DB → is_closed = false
+    await LockerSlot.updateSlotClosed(slotId, false);
+
+    res.json({ message: "✅ สั่งเปิดตู้สำเร็จ", esp32: esp32Result, slot });
+  } catch (err) {
+    console.error("🔴 Error opening slot:", err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// 📌 รีเซ็ต slot ทั้งหมดของตู้ (emergency reset)
+export const resetLockerSlots = async (req, res) => {
+  const { lockerId } = req.params;
+
+  try {
+    const slots = await LockerSlot.resetAllSlots(lockerId);
+    res.json({ message: `✅ รีเซ็ต ${slots.length} slot เรียบร้อย`, slots });
+  } catch (err) {
+    console.error("🔴 Error resetting slots:", err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// 📌 Ping ESP32 ตรวจสอบสถานะออนไลน์
+export const pingLocker = async (req, res) => {
+  const { lockerId } = req.params;
+
+  try {
+    const locker = await Locker.getById(lockerId);
+    if (!locker) return res.status(404).json({ message: "❌ ไม่พบตู้" });
+    if (!locker.esp32_ip) return res.status(400).json({ message: "❌ ไม่มี IP ของ ESP32" });
+
+    const isOnline = await pingESP32(locker.esp32_ip, locker.esp32_port);
+
+    // อัพเดท is_online ใน DB
+    await Locker.updateStatus(lockerId, isOnline);
+
+    res.json({ message: isOnline ? "✅ ESP32 ออนไลน์" : "❌ ESP32 ออฟไลน์", is_online: isOnline });
+  } catch (err) {
+    console.error("🔴 Error pinging locker:", err);
+    res.status(500).json({ error: err.message });
+  }
+};

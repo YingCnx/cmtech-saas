@@ -45,11 +45,8 @@ app.use(helmet());
 const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:5173",
-  "http://app.suggerb.com",
-  "https://app.suggerb.com",
-  "http://locker.suggerb.com",
-  "http://149.56.87.48",
-  "http://203.172.89.175"
+  "http://192.168.1.111:5173", 
+   "http://192.168.1.120:5173",
 ];
 const credentialOrigins = allowedOrigins;
 

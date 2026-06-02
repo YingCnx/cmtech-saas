@@ -76,6 +76,50 @@ export const createBranch = async (req, res) => {
   }
 };
 
+// 📌 อัปเดตการตั้งค่าร้าน (superadmin หรือ admin ของสาขานั้น)
+export const updateBranchSettings = async (req, res) => {
+  try {
+    const user = req.session.user;
+    const branchId = parseInt(req.params.id);
+
+    const isSuperAdmin = user?.role === "superadmin";
+    const isOwnBranch = user?.branch_id === branchId;
+
+    if (!isSuperAdmin && !isOwnBranch) {
+      return res.status(403).json({ message: "ไม่มีสิทธิ์แก้ไขข้อมูลสาขานี้" });
+    }
+
+    await Branch.updateSettings(branchId, req.body);
+    res.json({ message: "บันทึกการตั้งค่าร้านสำเร็จ" });
+  } catch (error) {
+    console.error("🔴 Error updating branch settings:", error);
+    res.status(500).json({ message: "ไม่สามารถบันทึกข้อมูลได้" });
+  }
+};
+
+// 📌 อัปโหลด QR Image
+export const uploadQrImage = async (req, res) => {
+  try {
+    const user = req.session.user;
+    const branchId = parseInt(req.params.id);
+
+    const isSuperAdmin = user?.role === "superadmin";
+    const isOwnBranch = user?.branch_id === branchId;
+    if (!isSuperAdmin && !isOwnBranch) {
+      return res.status(403).json({ message: "ไม่มีสิทธิ์แก้ไขข้อมูลสาขานี้" });
+    }
+
+    if (!req.file) return res.status(400).json({ message: "ไม่พบไฟล์รูปภาพ" });
+
+    const filename = req.file.filename;
+    await pool.query("UPDATE branches SET qr_image = $1 WHERE id = $2", [filename, branchId]);
+    res.json({ message: "อัปโหลด QR สำเร็จ", qr_image: filename });
+  } catch (error) {
+    console.error("🔴 Error uploading QR image:", error);
+    res.status(500).json({ message: "ไม่สามารถอัปโหลดรูปได้" });
+  }
+};
+
 // 📌 4️⃣ อัปเดตข้อมูลสาขา (เฉพาะ Admin)
 export const updateBranch = async (req, res) => {
   try {

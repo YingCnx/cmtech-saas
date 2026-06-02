@@ -94,6 +94,26 @@ export const deleteCustomer = async (req, res) => {
 };
 
 
+export const getCustomerPreviousShoes = async (req, res) => {
+  try {
+    const shoes = await Customer.getPreviousShoes(req.params.id);
+    res.status(200).json(shoes);
+  } catch (error) {
+    console.error("🔴 Error fetching previous shoes:", error.message);
+    res.status(500).json({ message: "ไม่สามารถดึงประวัติรองเท้าได้" });
+  }
+};
+
+export const getCustomerHistory = async (req, res) => {
+  try {
+    const history = await Customer.getHistoryById(req.params.id);
+    res.status(200).json(history);
+  } catch (error) {
+    console.error("🔴 Error fetching customer history:", error.message);
+    res.status(500).json({ message: "ไม่สามารถดึงประวัติลูกค้าได้" });
+  }
+};
+
 export const checkDuplicatePhone = async (req, res) => {
   try {
     const { phone, branch_id } = req.query;

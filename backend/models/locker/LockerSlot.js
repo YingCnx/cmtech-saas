@@ -1,5 +1,6 @@
 import pool from '../../config/database.js';
 
+
 class LockerSlot {
   /**
    * 📌 หาช่องว่างของตู้ที่ระบุ (โดยใช้ locker_id)
@@ -29,13 +30,13 @@ class LockerSlot {
   /**
    * 📌 ตรวจสอบ is_closed ของ slot_number (อาจต้องเพิ่ม locker_id ถ้ามีหลายตู้)
    */
-    static async checkSlotClosed(slotId) {
-    const result = await pool.query(
-      `SELECT is_closed FROM locker_slots WHERE id = $1`,
-      [slotId]
-    );
-    return result;
-  }
+  static async checkSlotClosed(slotId) {
+  const result = await pool.query(
+    `SELECT is_closed, slot_number FROM locker_slots WHERE id = $1`,
+    [slotId]
+  );
+  return result;
+}
 
   /**
    * 📌 อัปเดต status เป็น 'used' (สำหรับกรณีใช้งานหลังฝากรองเท้า)
@@ -75,6 +76,19 @@ static async updateSlotStatus(slot_id, status) {
     );
     return result.rows[0];
   }
+
+  static async hasAvailableSlot(locker_id) {
+    const result = await pool.query(
+      `SELECT COUNT(*) AS count
+      FROM locker_slots
+      WHERE locker_id = $1
+        AND status = 'available'
+        AND is_closed = true`,
+      [locker_id]
+    );
+    return parseInt(result.rows[0].count) > 0;
+  }
+  
 
 }
 

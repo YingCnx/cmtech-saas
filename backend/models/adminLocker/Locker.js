@@ -35,6 +35,22 @@ class Locker {
     }
   }
 
+  // 📌 ดึงตู้ตาม ID
+static async getById(id) {
+  try {
+    const result = await pool.query(`
+      SELECT l.*, b.name AS branch_name
+      FROM lockers l
+      LEFT JOIN branches b ON l.branch_id = b.id
+      WHERE l.id = $1
+    `, [id]);
+    return result.rows[0] || null;
+  } catch (error) {
+    console.error("🔴 Error fetching locker by id:", error);
+    throw error;
+  }
+}
+
   // 📌 เพิ่มตู้ใหม่ พร้อมสร้าง slot
   static async create(data) {
     const {

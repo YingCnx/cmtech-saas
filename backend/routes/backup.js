@@ -1,8 +1,9 @@
-import express from "express"
-import { handleDatabaseBackup } from "../controllers/backupController.js"
+import express from "express";
+import { handleDatabaseBackup } from "../controllers/backupController.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 
-const router = express.Router()
+const router = express.Router();
 
-router.get("/backup", handleDatabaseBackup)
+router.get("/", authMiddleware, handleDatabaseBackup);
 
-export default router
+export default router;

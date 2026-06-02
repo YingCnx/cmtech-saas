@@ -2,8 +2,6 @@ import Appointment from "../models/Appointment.js";
 import Queue from "../models/Queue.js";
 import Notification from '../models/Notification.js'; 
 
-
-
 // 📌 1️⃣ ดึงรายการนัดหมาย (Admin เห็นทุกสาขา / Employee เห็นเฉพาะของตัวเอง)
 export const getAppointments = async (req, res) => {
   try {
@@ -69,7 +67,7 @@ export const createAppointment = async (req, res) => {
     const branch_id = user.isSuperAdmin ? req.body.branch_id : user.branch_id;
 
     // ✅ ส่ง queue_id (null ได้) ไปด้วย
-    await Appointment.create({
+    const appointment  = await Appointment.create({
       customer_id,
       customer_name,
       phone,
@@ -92,6 +90,7 @@ export const createAppointment = async (req, res) => {
       io
     });
 
+        // ส่งไปยัง Google Sheets
 
     res.status(201).json({ message: "✅ Appointment created successfully" });
   } catch (error) {
@@ -182,7 +181,15 @@ export const updateAppointment = async (req, res) => {
       return res.status(403).json({ message: "Unauthorized access" });
     }
 
-    await Appointment.updateAppointment(id, req.body);
+        //กรองเฉพาะฟิลด์ที่อนุญาตให้แก้ไข
+    const allowedUpdate = {
+      location: req.body.location,
+      appointment_date: req.body.appointment_date,
+      appointment_time: req.body.appointment_time
+    };
+
+    await Appointment.updateAppointment(id, allowedUpdate);
+
     res.json({ message: "Appointment updated successfully" });
   } catch (error) {
     console.error("🔴 Error updating appointment:", error);
@@ -205,6 +212,7 @@ export const deleteAppointment = async (req, res) => {
     }
 
     await Appointment.delete(req.params.id);
+
     res.json({ message: "Appointment deleted successfully" });
   } catch (error) {
     console.error("🔴 Error deleting appointment:", error);

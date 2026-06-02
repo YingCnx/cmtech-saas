@@ -1,5 +1,5 @@
 
-import LockerSlot from '../../models/locker/LockerSlot.js';
+//import LockerSlot from '../../models/locker/LockerSlot.js';
 
 // ที่เก็บ OTP แบบชั่วคราวในหน่วยความจำ
 const otpStore = new Map(); // key: phone, value: { otp, expiresAt }
@@ -20,7 +20,8 @@ export const sendOTP = (req, res) => {
 
   console.log(`📲 OTP สำหรับเบอร์ ${phone} คือ: ${otp}`);
 
-  res.json({ message: 'ส่ง OTP เรียบร้อย (mock)', otp }); // ส่งกลับมาด้วยกรณี test (ลบตอนขึ้น production)
+  res.json({ message: 'ส่ง OTP เรียบร้อย' });
+  //res.json({ message: 'ส่ง OTP เรียบร้อย (mock)', otp }); // ส่งกลับมาด้วยกรณี test (ลบตอนขึ้น production)
 };
 
 export const verifyOTP = async (req, res) => {
